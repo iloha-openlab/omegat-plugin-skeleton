@@ -10,7 +10,7 @@ plugins {
 version = "0.0.1"
 
 omegat {
-    version = "6.0.0"
+    version = "6.1.1"
     pluginClass = "org.omegat.filters2.text.dokuwiki.DokuWikiFilter"
 }
 
