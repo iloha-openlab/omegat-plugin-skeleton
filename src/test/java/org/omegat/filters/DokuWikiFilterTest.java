@@ -1,48 +1,53 @@
-/**************************************************************************
- OmegaT - Computer Assisted Translation (CAT) tool
-          with fuzzy matching, translation memory, keyword search,
-          glossaries, and translation leveraging into updated projects.
+/*
+OmegaT - Computer Assisted Translation (CAT) tool
+         with fuzzy matching, translation memory, keyword search,
+         glossaries, and translation leveraging into updated projects.
 
- Copyright (C) 2008 Alex Buloichik
-               2010 Volker Berlin
-               Home page: http://www.omegat.org/
-               Support center: https://omegat.org/support
+Copyright (C) 2008 Alex Buloichik
+              2010 Volker Berlin
+              Home page: http://www.omegat.org/
+              Support center: https://omegat.org/support
 
- This file is part of OmegaT.
+This file is part of OmegaT.
 
- OmegaT is free software: you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation, either version 3 of the License, or
- (at your option) any later version.
+OmegaT is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
- OmegaT is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
+OmegaT is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
- You should have received a copy of the GNU General Public License
- along with this program.  If not, see <http://www.gnu.org/licenses/>.
- **************************************************************************/
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
 
 package org.omegat.filters;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import org.omegat.core.data.IProject;
+import org.omegat.filters2.text.dokuwiki.DokuWikiFilter;
 
 import java.io.File;
 import java.util.List;
 import java.util.TreeMap;
 
 import org.junit.Test;
-import org.omegat.core.data.IProject;
-import org.omegat.filters2.text.dokuwiki.DokuWikiFilter;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class DokuWikiFilterTest extends TestFilterBase {
 
     @Test
     public void testTextFilterParsing() throws Exception {
-        List<String> entries = parse(new DokuWikiFilter(), this.getClass().getResource("/test/data/filters/dokuwiki/dokuwiki.txt").getFile());
+        List<String> entries = parse(
+                new DokuWikiFilter(),
+                this.getClass()
+                        .getResource("/test/data/filters/dokuwiki/dokuwiki.txt")
+                        .getFile());
         int i = 0;
         assertEquals("Header", entries.get(i++));
         assertEquals("This is a flow text.", entries.get(i++));
@@ -63,21 +68,35 @@ public class DokuWikiFilterTest extends TestFilterBase {
 
     @Test
     public void testTranslate() throws Exception {
-        translateText(new DokuWikiFilter(), this.getClass().getResource("/test/data/filters/dokuwiki/dokuwiki-translate.txt").getFile());
+        translateText(
+                new DokuWikiFilter(),
+                this.getClass()
+                        .getResource("/test/data/filters/dokuwiki/dokuwiki-translate.txt")
+                        .getFile());
     }
 
     @Test
     public void testIsFileSupported() {
         DokuWikiFilter filter = new DokuWikiFilter();
-        assertTrue(filter.isFileSupported(new File(this.getClass().getResource("/test/data/filters/dokuwiki/dokuwiki.txt").getFile()),
-                new TreeMap<String, String>(), context));
-        assertFalse(filter.isFileSupported(new File(this.getClass().getResource("/test/data/filters/text/text1.txt").getFile()),
-                new TreeMap<String, String>(), context));
+        assertTrue(filter.isFileSupported(
+                new File(this.getClass()
+                        .getResource("/test/data/filters/dokuwiki/dokuwiki.txt")
+                        .getFile()),
+                new TreeMap<String, String>(),
+                context));
+        assertFalse(filter.isFileSupported(
+                new File(this.getClass()
+                        .getResource("/test/data/filters/text/text1.txt")
+                        .getFile()),
+                new TreeMap<String, String>(),
+                context));
     }
 
     @Test
     public void testLoad() throws Exception {
-        String f = this.getClass().getResource("/test/data/filters/dokuwiki/dokuwiki.txt").getFile();
+        String f = this.getClass()
+                .getResource("/test/data/filters/dokuwiki/dokuwiki.txt")
+                .getFile();
         IProject.FileInfo fi = loadSourceFiles(new DokuWikiFilter(), f);
 
         checkMultiStart(fi, f);
@@ -85,5 +104,4 @@ public class DokuWikiFilterTest extends TestFilterBase {
         checkMulti("This is a flow text.", null, null, "Header", "multiple spaces in text", null);
         checkMulti("multiple spaces in text", null, null, "This is a flow text.", "* asterisk * asterisk", null);
     }
-
 }
