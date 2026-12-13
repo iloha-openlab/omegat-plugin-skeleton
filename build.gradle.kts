@@ -2,9 +2,9 @@ plugins {
     java
     signing
     distribution
-    maven
-    id("com.diffplug.spotless") version "6.12.0"
-    id("org.omegat.gradle") version "1.5.11"
+    `maven-publish`
+    id("com.diffplug.spotless") version "8.12.0"
+    id("org.omegat.gradle") version "2.0.0-rc2"
 }
 
 version = "0.0.1"
@@ -21,10 +21,10 @@ java {
 }
 
 dependencies {
-    packIntoJar("org.slf4j:slf4j-api:2.0.7")
+    packIntoJar("org.slf4j:slf4j-api:2.0.17")
     implementation("commons-io:commons-io:2.5")
     implementation("commons-lang:commons-lang:2.6")
-    implementation("org.slf4j:slf4j-nop:2.0.7")
+    implementation("org.slf4j:slf4j-nop:2.0.17")
     testImplementation("junit:junit:4.13")
     testImplementation("xmlunit:xmlunit:1.6")
     testImplementation("org.madlonkay.supertmxmerge:supertmxmerge:2.0.1")
