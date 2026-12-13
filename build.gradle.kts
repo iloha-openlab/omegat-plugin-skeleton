@@ -28,10 +28,12 @@ java {
 }
 
 dependencies {
-    packIntoJar("org.slf4j:slf4j-api:2.0.17")
+    // when you want to bundle dependency; use packIntoJar
+    // packIntoJar("org.slf4j:slf4j-api:2.0.17")
+    implementation("org.slf4j:slf4j-api:2.0.17")
     implementation("commons-io:commons-io:2.19.0")
     implementation("org.apache.commons:commons-lang3:3.20.0")
-    implementation("org.jspecify:jspecify:1.0.1")
+    compileOnly("org.jspecify:jspecify:1.0.1")
     testFixturesApi("junit:junit:4.13.2")
     testFixturesApi("xmlunit:xmlunit:1.6")
     testFixturesApi("org.xmlunit:xmlunit-assertj3:2.13.0")
