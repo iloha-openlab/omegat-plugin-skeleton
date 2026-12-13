@@ -3,6 +3,7 @@ plugins {
     signing
     distribution
     `maven-publish`
+    `java-test-fixtures`
     id("com.diffplug.spotless") version "8.12.0"
     id("org.omegat.gradle") version "2.0.0-rc2"
 }
@@ -14,6 +15,12 @@ omegat {
     pluginClass = "org.omegat.filters2.text.dokuwiki.DokuWikiFilter"
 }
 
+configurations {
+    testFixturesImplementation {
+        extendsFrom(configurations["omegat"])
+    }
+}
+
 java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(11))
@@ -22,13 +29,17 @@ java {
 
 dependencies {
     packIntoJar("org.slf4j:slf4j-api:2.0.17")
-    implementation("commons-io:commons-io:2.5")
-    implementation("commons-lang:commons-lang:2.6")
-    implementation("org.slf4j:slf4j-nop:2.0.17")
-    testImplementation("junit:junit:4.13")
-    testImplementation("xmlunit:xmlunit:1.6")
+    implementation("commons-io:commons-io:2.19.0")
+    implementation("org.apache.commons:commons-lang3:3.20.0")
+    implementation("org.jspecify:jspecify:1.0.1")
+    testFixturesApi("junit:junit:4.13.2")
+    testFixturesApi("xmlunit:xmlunit:1.6")
+    testFixturesApi("org.xmlunit:xmlunit-assertj3:2.13.0")
+    testFixturesImplementation("org.jspecify:jspecify:1.0.1")
+    testFixturesImplementation("commons-io:commons-io:2.19.0")
+    testImplementation("org.slf4j:slf4j-nop:2.0.17")
     testImplementation("org.madlonkay.supertmxmerge:supertmxmerge:2.0.1")
-    testImplementation("com.alibaba:fastjson:1.2.17")
+    testImplementation("com.alibaba:fastjson:1.2.84")
 }
 
 distributions {

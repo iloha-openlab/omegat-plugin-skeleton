@@ -1,36 +1,30 @@
-/**************************************************************************
- OmegaT - Computer Assisted Translation (CAT) tool 
-          with fuzzy matching, translation memory, keyword search, 
-          glossaries, and translation leveraging into updated projects.
+/*
+OmegaT - Computer Assisted Translation (CAT) tool
+         with fuzzy matching, translation memory, keyword search,
+         glossaries, and translation leveraging into updated projects.
 
- Copyright (C) 2000-2006 Keith Godfrey and Maxym Mykhalchuk
-               2010 Volker Berlin
-               Home page: http://www.omegat.org/
-               Support center: http://groups.yahoo.com/group/OmegaT/
+Copyright (C) 2000-2006 Keith Godfrey and Maxym Mykhalchuk
+              2010 Volker Berlin
+              Home page: http://www.omegat.org/
+              Support center: http://groups.yahoo.com/group/OmegaT/
 
- This file is part of OmegaT.
+This file is part of OmegaT.
 
- OmegaT is free software: you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation, either version 3 of the License, or
- (at your option) any later version.
+OmegaT is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
 
- OmegaT is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
+OmegaT is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
 
- You should have received a copy of the GNU General Public License
- along with this program.  If not, see <http://www.gnu.org/licenses/>.
- **************************************************************************/
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
 
 package org.omegat.filters2.text.dokuwiki;
-
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import org.omegat.core.Core;
 import org.omegat.filters2.AbstractFilter;
@@ -39,10 +33,16 @@ import org.omegat.filters2.Instance;
 import org.omegat.util.LinebreakPreservingReader;
 import org.omegat.util.OStrings;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * Filter to support Files with the DokuWiki syntax
  * http://www.dokuwiki.org/syntax. The DokuWiki save it content in *.txt files
- * 
+ *
  * @author Volker Berlin
  */
 public class DokuWikiFilter extends AbstractFilter {
@@ -58,8 +58,7 @@ public class DokuWikiFilter extends AbstractFilter {
     /**
      * Plugin unloader.
      */
-    public static void unloadPlugins() {
-    }
+    public static void unloadPlugins() {}
 
     @Override
     public String getFileFormatName() {
@@ -78,9 +77,11 @@ public class DokuWikiFilter extends AbstractFilter {
 
     @Override
     public Instance[] getDefaultInstances() {
-        return new Instance[] { new Instance("*.txt", "UTF-8", "UTF-8"), };
+        return new Instance[] {
+            new Instance("*.txt", "UTF-8", "UTF-8"),
+        };
     }
-    
+
     protected boolean requirePrevNextFields() {
         return true;
     }
@@ -111,9 +112,9 @@ public class DokuWikiFilter extends AbstractFilter {
     @Override
     public void processFile(BufferedReader reader, BufferedWriter outfile, FilterContext fc) throws IOException {
         LinebreakPreservingReader lbpr = new LinebreakPreservingReader(reader); // fix
-                                                                                // for
-                                                                                // bug
-                                                                                // 1462566
+        // for
+        // bug
+        // 1462566
         String line;
         StringBuilder text = new StringBuilder();
 
@@ -131,7 +132,8 @@ public class DokuWikiFilter extends AbstractFilter {
             int headingLevel = getHeadingLevel(trimmed);
             if (headingLevel > 0) {
                 writeTranslate(outfile, text, lbpr);
-                String header = trimmed.substring(headingLevel, trimmed.length() - headingLevel).trim();
+                String header = trimmed.substring(headingLevel, trimmed.length() - headingLevel)
+                        .trim();
                 if (!header.isEmpty()) {
                     String trans = processEntry(header);
                     line = line.replace(header, trans);
@@ -165,25 +167,25 @@ public class DokuWikiFilter extends AbstractFilter {
                 for (int cp, i = 0; i < line.length(); i += Character.charCount(cp)) {
                     cp = line.codePointAt(i);
                     switch (cp) {
-                    case '|':
-                    case '^':
-                        if (braceCount == 0) {
-                            String value = line.substring(start, i);
-                            if (start > 0) {
-                                outfile.write(' ');
-                                writeTranslate(outfile, value, null);
-                                outfile.write(' ');
+                        case '|':
+                        case '^':
+                            if (braceCount == 0) {
+                                String value = line.substring(start, i);
+                                if (start > 0) {
+                                    outfile.write(' ');
+                                    writeTranslate(outfile, value, null);
+                                    outfile.write(' ');
+                                }
+                                outfile.write(Character.toChars(cp));
+                                start = i + Character.charCount(cp);
                             }
-                            outfile.write(Character.toChars(cp));
-                            start = i + Character.charCount(cp);
-                        }
-                        break;
-                    case '{':
-                        braceCount++;
-                        break;
-                    case '}':
-                        braceCount--;
-                        break;
+                            break;
+                        case '{':
+                            braceCount++;
+                            break;
+                        case '}':
+                            braceCount--;
+                            break;
                     }
                 }
                 outfile.write(lbpr.getLinebreak());
@@ -204,7 +206,7 @@ public class DokuWikiFilter extends AbstractFilter {
 
     /**
      * Check if the line is a heading and which level of heading
-     * 
+     *
      * @param line
      *            the lien to check
      * @return the level, 0 means no heading
@@ -233,7 +235,7 @@ public class DokuWikiFilter extends AbstractFilter {
     /**
      * Check if there are data to translate in the StringBuilder. If yes then it
      * translate it and reset the StringBuilder.
-     * 
+     *
      * @param outfile
      *            Writer of the target file on compilation
      * @param text
@@ -254,7 +256,7 @@ public class DokuWikiFilter extends AbstractFilter {
 
     /**
      * Check if there are data to translate. If yes then it translate it.
-     * 
+     *
      * @param outfile
      *            Writer of the target file on compilation
      * @param value
@@ -286,7 +288,7 @@ public class DokuWikiFilter extends AbstractFilter {
 
     /**
      * Skip comments and code blocks.
-     * 
+     *
      * @param outfile
      *            Writer of the target file on compilation
      * @param text
@@ -299,8 +301,8 @@ public class DokuWikiFilter extends AbstractFilter {
      * @throws IOException
      *             If an I/O error occurs
      */
-    private String skipCode(BufferedWriter outfile, StringBuilder text, LinebreakPreservingReader lbpr,
-            String line) throws IOException {
+    private String skipCode(BufferedWriter outfile, StringBuilder text, LinebreakPreservingReader lbpr, String line)
+            throws IOException {
         while (true) {
             Matcher matcher = codeTag.matcher(line);
             if (matcher.find()) {
